@@ -12,7 +12,7 @@ const MenuIcon = () => <span aria-hidden="true">☰</span>;
 const CloseIcon = () => <span aria-hidden="true">×</span>;
 
 function QRPaymentPage() {
-  const upiId = 'BHARATPE2K0C0Y6L3C38634@unitype';
+  const upiId = 'bharatpe2e0n0z8f9n94389@unitype';
   const merchantName = 'RECOVER HUB';
   const amount = '499.00';
   const upiParams = new URLSearchParams({
