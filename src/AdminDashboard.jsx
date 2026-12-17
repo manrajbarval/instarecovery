@@ -9,9 +9,17 @@ async function apiRequest(path, options = {}) {
     credentials: 'same-origin',
     ...options
   });
-  const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
+  const contentType = response.headers.get('content-type') || '';
+  const data = response.status === 204
+    ? {}
+    : contentType.includes('application/json')
+      ? await response.json().catch(() => ({}))
+      : {};
   if (!response.ok) {
     throw new Error(data.error || 'The server could not complete the request.');
+  }
+  if (response.status !== 204 && !contentType.includes('application/json')) {
+    throw new Error('API response was not JSON. Check Vercel API routing and environment variables.');
   }
   return data;
 }
