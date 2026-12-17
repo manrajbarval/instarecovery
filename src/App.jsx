@@ -1,9 +1,45 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import AdminDashboard from './AdminDashboard.jsx';
 
 const appBase = import.meta.env.BASE_URL;
 const routeUrl = (path) => `${appBase}${path.replace(/^\//, '')}`;
 const assetUrl = (path) => `${appBase}assets/${path}`;
+const requestHistoryKey = 'recoveryhub-request-history';
+
+const readRequestHistory = () => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(requestHistoryKey) || '[]');
+    if (Array.isArray(stored) && stored.length > 0) return stored;
+  } catch {}
+
+  try {
+    const lastRequest = JSON.parse(localStorage.getItem('recoveryhub-last-request') || '{}');
+    const paymentRequest = JSON.parse(localStorage.getItem('recoveryhub-payment-status') || '{}');
+    const legacyRequest = paymentRequest.requestId ? paymentRequest : lastRequest;
+    const legacyHistory = legacyRequest.requestId ? [legacyRequest] : [];
+    if (legacyHistory.length > 0) {
+      localStorage.setItem(requestHistoryKey, JSON.stringify(legacyHistory));
+    }
+    return legacyHistory;
+  } catch {
+    return [];
+  }
+};
+
+const saveRequestToHistory = (request) => {
+  if (!request.requestId) return;
+  const history = readRequestHistory().filter((item) => item.requestId !== request.requestId);
+  history.unshift(request);
+  localStorage.setItem(requestHistoryKey, JSON.stringify(history));
+};
+
+const updateRequestInHistory = (requestId, updates) => {
+  const history = readRequestHistory().map((item) =>
+    item.requestId === requestId ? { ...item, ...updates } : item
+  );
+  localStorage.setItem(requestHistoryKey, JSON.stringify(history));
+};
 
 const ShieldIcon = () => <span className="shield-mark" aria-hidden="true">✓</span>;
 const InstagramIcon = () => <img className="instagram-mark" src={assetUrl('insta.jpg')} alt="Instagram" />;
@@ -12,9 +48,21 @@ const MenuIcon = () => <span aria-hidden="true">☰</span>;
 const CloseIcon = () => <span aria-hidden="true">×</span>;
 
 function QRPaymentPage() {
-  const upiId = 'bharatpe2e0n0z8f9n94389@unitype';
-  const merchantName = 'RECOVER HUB';
-  const amount = '499.00';
+  const [upiId, setUpiId] = useState('bharatpe2e0n0z8f9n94389@unitype');
+  const [merchantName, setMerchantName] = useState('RECOVER HUB');
+  const [amount, setAmount] = useState('499');
+  useEffect(() => {
+    fetch(routeUrl('api/settings'))
+      .then((response) => response.json())
+      .then((result) => {
+        const settings = result.settings;
+        if (!settings) return;
+        setUpiId(settings.upiId || upiId);
+        setMerchantName(settings.merchantName || merchantName);
+        setAmount(settings.paymentAmount || amount);
+      })
+      .catch(() => {});
+  }, []);
   const upiParams = new URLSearchParams({
     pa: upiId,
     pn: merchantName,
@@ -56,7 +104,7 @@ function QRPaymentPage() {
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const seconds = String(secondsLeft % 60).padStart(2, '0');
 
-  const submitUtr = (event) => {
+  const submitUtr = async (event) => {
     event.preventDefault();
     const cleanUtr = utr.trim().toUpperCase();
     if (secondsLeft <= 0) {
@@ -68,14 +116,36 @@ function QRPaymentPage() {
       return;
     }
     setUtrError('');
-    setUtrSubmitted(true);
     const currentRequest = JSON.parse(localStorage.getItem('recoveryhub-last-request') || '{}');
-    localStorage.setItem('recoveryhub-payment-status', JSON.stringify({
+    if (!currentRequest.requestId) {
+      setUtrError('Request ID is missing. Please submit the account details again.');
+      return;
+    }
+
+    try {
+      const response = await fetch(routeUrl(`api/requests/${encodeURIComponent(currentRequest.requestId)}/payment`), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ utr: cleanUtr })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to submit payment verification.');
+      }
+    } catch (submitError) {
+      setUtrError(submitError instanceof Error ? submitError.message : 'Unable to submit payment verification.');
+      return;
+    }
+
+    setUtrSubmitted(true);
+    const paymentReceipt = {
       ...currentRequest,
       utr: cleanUtr,
       paymentStatus: 'Pending',
       submittedAt: new Date().toISOString()
-    }));
+    };
+    localStorage.setItem('recoveryhub-payment-status', JSON.stringify(paymentReceipt));
+    updateRequestInHistory(currentRequest.requestId, paymentReceipt);
     setSuccessPopup(true);
   };
 
@@ -101,10 +171,10 @@ function QRPaymentPage() {
             <span style={{ width: `${(secondsLeft / 420) * 100}%` }} />
           </div>
           <time className="qr-countdown" aria-live="polite">{minutes}:{seconds}</time>
-          <strong className="qr-amount">₹499.00 <small>INR</small></strong>
-          <div className="qr-frame">{qrDataUrl ? <img src={qrDataUrl} alt="UPI payment QR code with ₹499.00 prefilled" /> : <span className="qr-loading">Generating QR...</span>}</div>
+          <strong className="qr-amount">₹{amount} <small>INR</small></strong>
+          <div className="qr-frame">{qrDataUrl ? <img src={qrDataUrl} alt={`UPI payment QR code with ₹${amount} prefilled`} /> : <span className="qr-loading">Generating QR...</span>}</div>
           <p className="qr-apps">Open Google Pay, PhonePe, Paytm or another UPI app.</p>
-          <p className="qr-instruction">Scan this QR to view the ₹499.00 payment request.</p>
+          <p className="qr-instruction">Scan this QR to view the ₹{amount} payment request.</p>
           <div className="upi-id"><span>UPI ID:</span><strong>{upiId}</strong><button type="button" onClick={copyUpiId}>{copied ? 'Copied' : 'Copy UPI ID'}</button></div>
           <a className="upi-deep-link" href={upiDeepLink}>Open in UPI App</a>
           {qrDataUrl && <a className="qr-download" href={qrDataUrl} download="recoveryhub-payment-499-qr.png">Download Payment QR</a>}
@@ -163,16 +233,37 @@ function AssistanceCard({ platform, icon, href }) {
 
 function AssistancePage({ platform }) {
   const [username, setUsername] = useState('');
+  const [fullName, setFullName] = useState('');
   const [issue, setIssue] = useState('');
+  const [suspendedDate, setSuspendedDate] = useState('');
+  const [followersRange, setFollowersRange] = useState('');
+  const [verified, setVerified] = useState('');
+  const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState('499');
+  useEffect(() => {
+    fetch(routeUrl('api/settings'))
+      .then((response) => response.json())
+      .then((result) => {
+        if (result.settings?.paymentAmount) setPaymentAmount(result.settings.paymentAmount);
+      })
+      .catch(() => {});
+  }, []);
   const isInstagram = platform === 'Instagram';
-  const detailsReady = username.trim().replace(/^@/, '').length >= (isInstagram ? 3 : 5) && Boolean(issue);
+  const detailsReady = username.trim().replace(/^@/, '').length >= (isInstagram ? 3 : 5)
+    && fullName.trim().length >= 2
+    && Boolean(issue)
+    && Boolean(suspendedDate)
+    && Boolean(followersRange)
+    && Boolean(verified)
+    && consent;
   const issues = isInstagram
     ? ['Disabled Account', 'Suspended Account', 'Blocked / Restricted Account', 'Deleted Account', 'Hacked Account', 'Locked Account', 'Temporarily Deactivated Account', 'Unable to Log In', 'Other Account Issue']
     : ['Disabled Account', 'Suspended Account', 'Blocked / Restricted Account', 'Deleted Account', 'Hacked Account', 'Locked Account', 'Deactivated Account', 'Unable to Log In', 'Other Account Issue'];
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const cleanUsername = username.trim().replace(/^@/, '');
     if (cleanUsername.length < (isInstagram ? 3 : 5)) {
@@ -183,10 +274,57 @@ function AssistancePage({ platform }) {
       setError('Please select an account issue.');
       return;
     }
+    if (fullName.trim().length < 2) {
+      setError('Enter your full name.');
+      return;
+    }
+    if (!suspendedDate || suspendedDate > new Date().toISOString().slice(0, 10)) {
+      setError('Enter a valid account suspension date.');
+      return;
+    }
+    if (!followersRange || !verified) {
+      setError('Complete the remaining account details.');
+      return;
+    }
+    if (!consent) {
+      setError('Consent is required to submit these details.');
+      return;
+    }
     setError('');
-    const receipt = { platform, username: cleanUsername, issue, createdAt: new Date().toISOString() };
-    localStorage.setItem('recoveryhub-last-request', JSON.stringify(receipt));
-    window.location.assign(routeUrl('qr-payment'));
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(routeUrl('api/requests'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          platform,
+          username: cleanUsername,
+          issue,
+          fullName: fullName.trim(),
+          suspendedDate,
+          followersRange,
+          verified,
+          consent
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to submit your request. Please try again.');
+      }
+      const receipt = {
+        platform,
+        username: cleanUsername,
+        issue,
+        requestId: result.request.id,
+        createdAt: result.request.createdAt
+      };
+      localStorage.setItem('recoveryhub-last-request', JSON.stringify(receipt));
+      saveRequestToHistory(receipt);
+      window.location.assign(routeUrl('qr-payment'));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Unable to submit your request. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -234,10 +372,36 @@ function AssistancePage({ platform }) {
               {issues.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
+          <label>{platform} Account Full Name
+            <input className="request-field" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Enter your full name" maxLength={100} />
+          </label>
+          <label>When was your account suspended?
+            <input className="request-field" type="date" value={suspendedDate} onChange={(event) => setSuspendedDate(event.target.value)} max={new Date().toISOString().slice(0, 10)} />
+          </label>
+          <label>How many followers did you have? (Approx)
+            <select className="request-field" value={followersRange} onChange={(event) => setFollowersRange(event.target.value)}>
+              <option value="">Choose a follower range</option>
+              <option value="0-1,000">0–1,000</option>
+              <option value="1,001-10,000">1,001–10,000</option>
+              <option value="10,001-50,000">10,001–50,000</option>
+              <option value="50,001-100,000">50,001–100,000</option>
+              <option value="100,000+">100,000+</option>
+            </select>
+          </label>
+          <fieldset className="verified-field">
+            <legend>Did your account have a verified blue tick?</legend>
+            <div className="verified-options">
+              {['Yes', 'No'].map((option) => (
+                <label key={option}><input type="radio" name="verified" value={option} checked={verified === option} onChange={(event) => setVerified(event.target.value)} />{option}</label>
+              ))}
+            </div>
+          </fieldset>
           {error && <p className="form-error" role="alert">{error}</p>}
           <p className="independent-warning">RecoveryHub is an dependent service and is affiliated with {platform} or Meta. Account recovery is guaranteed. Never share your password, OTP, or recovery codes.</p>
-          <div className="fee-box"><span>{isInstagram ? 'Service Fee' : 'Independent Service Fee'}</span><strong>₹499.00 <small>INR</small></strong></div>
-          {detailsReady && <button className="payment-button" type="submit"><span aria-hidden="true">▣</span> Continue to Payment · ₹499.00</button>}
+          <p className="request-data-notice">Your name, username and account details will be sent to RecoveryHub to process this request. Do not enter passwords, OTPs, or recovery codes.</p>
+          <label className="request-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I agree to share these details for this support request.</label>
+          <div className="fee-box"><span>{isInstagram ? 'Service Fee' : 'Independent Service Fee'}</span><strong>₹{paymentAmount} <small>INR</small></strong></div>
+          {detailsReady && <button className="payment-button" type="submit" disabled={isSubmitting}><span aria-hidden="true">▣</span> {isSubmitting ? 'Saving request…' : `Continue to Payment · ₹${paymentAmount}`}</button>}
           <p className="selection-status">{detailsReady ? 'Username and account issue selected.' : 'Enter username and select account issue to continue.'}</p>
           <p className="safety-note">
             Never share your password, OTP, recovery codes or UPI PIN. Paying the service fee guarantee account recovery
@@ -256,6 +420,26 @@ function PaymentStatusPage() {
   } catch {
     payment = {};
   }
+  const [paymentStatus, setPaymentStatus] = useState(payment.paymentStatus || 'Pending');
+  const [paymentAmount, setPaymentAmount] = useState('499');
+
+  useEffect(() => {
+    fetch(routeUrl('api/settings'))
+      .then((response) => response.json())
+      .then((result) => {
+        if (result.settings?.paymentAmount) setPaymentAmount(result.settings.paymentAmount);
+      })
+      .catch(() => {});
+    if (!payment.requestId) return undefined;
+    let active = true;
+    fetch(routeUrl(`api/requests/${encodeURIComponent(payment.requestId)}/status`))
+      .then((response) => response.json())
+      .then((result) => {
+        if (active && result.request?.paymentStatus) setPaymentStatus(result.request.paymentStatus);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [payment.requestId]);
 
   const username = payment.username || 'Not available';
   const issue = payment.issue || 'Not available';
@@ -274,19 +458,101 @@ function PaymentStatusPage() {
           <div className="status-orbit" aria-hidden="true"><span /></div>
           <p className="status-eyebrow">Payment Verification</p>
           <h1>Request Status</h1>
-          <div className="status-badge"><span /> Pending</div>
+          <div className={`status-badge status-${paymentStatus.toLowerCase()}`}><span /> {paymentStatus}</div>
           <dl className="status-details">
             <div><dt>Platform</dt><dd>{platform}</dd></div>
             <div><dt>Username</dt><dd>@{username}</dd></div>
             <div><dt>Issue</dt><dd>{issue}</dd></div>
-            <div><dt>Amount</dt><dd>₹499.00</dd></div>
+            <div><dt>Amount</dt><dd>₹{paymentAmount}</dd></div>
             <div><dt>Submitted</dt><dd>{submittedAt}</dd></div>
           </dl>
-          <p className="status-note">Your request has been submitted and is currently under verification.</p>
+          <p className="status-note">
+            {paymentStatus === 'Confirmed'
+              ? 'Your payment has been confirmed.'
+              : paymentStatus === 'Rejected'
+                ? 'Your payment was not confirmed. Please contact support.'
+                : 'Your request has been submitted and is currently under verification.'}
+          </p>
           <a className="status-home-button" href={routeUrl('')}>Back to Home</a>
         </section>
       </main>
       <footer className="status-footer">RecoveryHub · Independent Account Assistance</footer>
+    </div>
+  );
+}
+
+function MyRequestPage() {
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const localRequests = readRequestHistory();
+    setRequests(localRequests);
+    if (localRequests.length === 0) {
+      setLoading(false);
+      setError('No request is saved in this browser.');
+      return undefined;
+    }
+
+    Promise.all(localRequests.map(async (localRequest) => {
+      try {
+        const response = await fetch(routeUrl(`api/requests/${encodeURIComponent(localRequest.requestId)}/status`));
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) return localRequest;
+        return { ...localRequest, ...result.request };
+      } catch {
+        return localRequest;
+      }
+    })).then((liveRequests) => {
+      if (active) {
+        setRequests(liveRequests);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className="payment-status-page my-request-page">
+      <header className="status-header">
+        <a href={routeUrl('')} className="assistance-brand"><ShieldIcon /> <span>RecoveryHub.</span></a>
+        <a className="my-request-header-link" href={routeUrl('my-request')}>My Request</a>
+      </header>
+      <main className="status-main">
+        <section className="status-card my-request-card">
+          <p className="status-eyebrow">Saved in this browser</p>
+          <h1>My Request</h1>
+          {loading ? <p className="status-note">Loading live request status…</p> : error ? (
+            <p className="status-note" role="alert">{error}</p>
+          ) : (
+            <div className="my-request-list">
+              {requests.map((request) => {
+                const serviceStatus = request.serviceStatus || request.status || 'Needs review';
+                const paymentStatus = request.paymentStatus || 'Not submitted';
+                return (
+                  <article className="my-request-item" key={request.requestId || request.id}>
+                    <div className="my-request-status-grid">
+                      <div><span>Service status</span><strong>{serviceStatus}</strong></div>
+                      <div><span>Payment status</span><strong>{paymentStatus}</strong></div>
+                    </div>
+                    <dl className="status-details">
+                      <div><dt>Request ID</dt><dd>{request.id || request.requestId || 'Not available'}</dd></div>
+                      <div><dt>Platform</dt><dd>{request.platform || 'Not available'}</dd></div>
+                      <div><dt>Username</dt><dd>{request.username ? `@${request.username}` : 'Not available'}</dd></div>
+                      <div><dt>Issue</dt><dd>{request.issue || 'Not available'}</dd></div>
+                      <div><dt>UTR / transaction ID</dt><dd>{request.utr || 'Not submitted'}</dd></div>
+                    </dl>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          <a className="status-home-button" href={routeUrl('')}>Back to Home</a>
+        </section>
+      </main>
+      <footer className="status-footer">RecoveryHub · Request Status</footer>
     </div>
   );
 }
@@ -297,8 +563,10 @@ export default function App() {
   if (appBase !== '/' && path.startsWith(appBase.replace(/\/$/, ''))) {
     path = path.slice(appBase.replace(/\/$/, '').length) || '/';
   }
+  if (path === '/admin') return <AdminDashboard />;
   if (path === '/qr-payment') return <QRPaymentPage />;
   if (path === '/payment-status') return <PaymentStatusPage />;
+  if (path === '/my-request') return <MyRequestPage />;
   if (path === '/instagram-recovery') return <AssistancePage platform="Instagram" />;
   if (path === '/facebook-recovery') return <AssistancePage platform="Facebook" />;
 
@@ -317,6 +585,7 @@ export default function App() {
             <a href="#services" onClick={closeMenu}>Services</a>
             <a href="#about" onClick={closeMenu}>About Us</a>
             <a href="#contact" onClick={closeMenu}>Contact</a>
+            <a href={routeUrl('my-request')} onClick={closeMenu}>My Request</a>
           </nav>
         </div>
       </header>
@@ -330,7 +599,6 @@ export default function App() {
               <p className="lead">Need guidance with an Instagram or Facebook account issue? RecoveryHub provides dependent assistance and helps you understand the available account recovery steps.</p>
               <div className="hero-actions">
                 <a className="button instagram-button" href={routeUrl('instagram-recovery')}><InstagramIcon />Instagram Recovery</a>
-                <a className="button facebook-button" href={routeUrl('facebook-recovery')}><FacebookIcon />Facebook Recovery</a>
               </div>
               <p className="trust-line">dependent service <span>·</span> Transparent process <span>·</span> guaranteed recovery</p>
             </div>
@@ -341,13 +609,8 @@ export default function App() {
               <p>Select the platform for which you need recovery guidance.</p>
               <div className="assistance-list">
                 <AssistanceCard platform="Instagram" icon={<InstagramIcon />} href={routeUrl('instagram-recovery')} />
-                <AssistanceCard platform="Facebook" icon={<FacebookIcon />} href={routeUrl('facebook-recovery')} />
-                <a className="official-link" href="https://www.instagram.com/accounts/password/reset/" target="_blank" rel="noreferrer">
-                  <span className="official-icon"><InstagramIcon /></span> Official Instagram Recovery <span>↗</span>
-                </a>
-                <a className="official-link" href="https://www.facebook.com/login/identify/" target="_blank" rel="noreferrer">
-                  <span className="official-icon fb"><FacebookIcon /></span> Official Facebook Recovery <span>↗</span>
-                </a>
+             
+
               </div>
             </aside>
           </div>
@@ -371,12 +634,7 @@ export default function App() {
               <p>Guidance for disabled, suspended, inaccessible, or login-related Instagram account issues.</p>
               <a href={routeUrl('instagram-recovery')}>Explore Instagram Assistance <span>→</span></a>
             </article>
-            <article className="service-card" id="facebook">
-              <FacebookIcon />
-              <h3>Facebook Account Assistance</h3>
-              <p>Guidance for Facebook login problems, disabled accounts, and account access difficulties.</p>
-              <a href={routeUrl('facebook-recovery')}>Explore Facebook Assistance <span>→</span></a>
-            </article>
+         
           </div>
         </section>
 

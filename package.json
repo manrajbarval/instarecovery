@@ -4,16 +4,26 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "concurrently -k -n API,WEB \"npm:dev:api\" \"vite --host 0.0.0.0\"",
+    "dev:api": "node server/index.js",
     "build": "vite build",
     "build:pages": "node scripts/build-pages.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "start": "node server/index.js",
+    "test": "node --test server/validation.test.js server/app.test.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "mongodb": "^7.10.1",
     "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",
     "vite": "latest"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }
