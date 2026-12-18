@@ -612,6 +612,36 @@ app.post('/api/request-status', requireAdmin, asyncRoute(async (req, res) => {
   return res.json({ requestId: id, status });
 }));
 
+app.get('/api/request-status', asyncRoute(async (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const document = await collection.findOne(
+    { _id: new ObjectId(id) },
+    { projection: { platform: 1, username: 1, issue: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
+  );
+  if (!document) {
+    return res.status(404).json({ error: 'Request was not found.' });
+  }
+
+  return res.json({
+    request: {
+      id: document._id.toString(),
+      platform: document.platform,
+      username: document.username,
+      issue: document.issue,
+      serviceStatus: document.status,
+      utr: document.utr || null,
+      paymentStatus: document.paymentStatus || (document.utr ? 'Pending' : 'Not submitted'),
+      paymentSubmittedAt: document.paymentSubmittedAt?.toISOString?.() || null,
+      createdAt: document.createdAt.toISOString()
+    }
+  });
+}));
+
 app.use((error, _req, res, _next) => {
   const diagnostic = [error.name, error.cause?.name, error.cause?.code]
     .filter((value) => typeof value === 'string' && value)

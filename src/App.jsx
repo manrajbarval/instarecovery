@@ -438,7 +438,7 @@ function PaymentStatusPage() {
       .catch(() => {});
     if (!payment.requestId) return undefined;
     let active = true;
-    fetch(routeUrl(`api/requests/${encodeURIComponent(payment.requestId)}/status`))
+    fetch(routeUrl(`api/request-status?id=${encodeURIComponent(payment.requestId)}`))
       .then((response) => response.json())
       .then((result) => {
         if (active && result.request?.paymentStatus) setPaymentStatus(result.request.paymentStatus);
@@ -504,7 +504,7 @@ function MyRequestPage() {
 
     Promise.all(localRequests.map(async (localRequest) => {
       try {
-        const response = await fetch(routeUrl(`api/requests/${encodeURIComponent(localRequest.requestId)}/status`));
+        const response = await fetch(routeUrl(`api/request-status?id=${encodeURIComponent(localRequest.requestId)}`));
         const result = await response.json().catch(() => ({}));
         if (!response.ok) return localRequest;
         return { ...localRequest, ...result.request };
