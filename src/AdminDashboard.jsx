@@ -243,13 +243,13 @@ export default function AdminDashboard() {
     setSavingId(id);
     setRequestError('');
     try {
-      const { request } = await apiRequest(`/api/requests/${encodeURIComponent(id)}/status`, {
+      await apiRequest(`/api/request-status?id=${encodeURIComponent(id)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
-      setRequests((current) => current.map((item) => item.id === id ? request : item));
-      setSelectedRequest((current) => current?.id === id ? request : current);
+      setRequests((current) => current.map((item) => item.id === id ? { ...item, status } : item));
+      setSelectedRequest((current) => current?.id === id ? { ...current, status } : current);
     } catch (error) {
       setRequestError(error.message);
     } finally {
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
     setSavingId(id);
     setRequestError('');
     try {
-      await apiRequest(`/api/requests/${encodeURIComponent(id)}/payment-status`, {
+      await apiRequest(`/api/payment-status?id=${encodeURIComponent(id)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ paymentStatus })

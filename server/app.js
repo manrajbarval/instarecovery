@@ -434,6 +434,37 @@ app.post('/api/requests/:id/payment-status', requireAdmin, asyncRoute(async (req
   return res.json({ requestId: id, paymentStatus });
 }));
 
+app.post('/api/payment-status', requireAdmin, asyncRoute(async (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  const { paymentStatus } = req.body || {};
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+  if (!['Pending', 'Confirmed', 'Rejected'].includes(paymentStatus)) {
+    return res.status(400).json({ error: 'Choose a valid payment status.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const existing = await collection.findOne(
+    { _id: new ObjectId(id) },
+    { projection: { utr: 1, paymentStatus: 1 } }
+  );
+  if (!existing?.utr) {
+    return res.status(404).json({ error: 'Payment request was not found.' });
+  }
+  if (['Confirmed', 'Rejected'].includes(existing.paymentStatus)) {
+    return res.status(409).json({ error: 'This payment status is final and cannot be changed.' });
+  }
+
+  await collection.updateOne(
+    { _id: new ObjectId(id), utr: { $exists: true } },
+    { $set: { paymentStatus, paymentStatusUpdatedAt: new Date() } }
+  );
+
+  return res.json({ requestId: id, paymentStatus });
+}));
+
 app.get('/api/requests/:id/status', asyncRoute(async (req, res) => {
   const { id } = req.params;
   if (!ObjectId.isValid(id)) {
@@ -550,6 +581,28 @@ app.post('/api/requests/:id/status', requireAdmin, asyncRoute(async (req, res) =
   );
 
   if (!result) {
+    return res.status(404).json({ error: 'Request was not found.' });
+  }
+
+  return res.json({ requestId: id, status });
+}));
+
+app.post('/api/request-status', requireAdmin, asyncRoute(async (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  const { status } = req.body || {};
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+  if (!isRequestStatus(status)) {
+    return res.status(400).json({ error: 'Choose a valid request status.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const result = await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { status } }
+  );
+  if (result.matchedCount === 0) {
     return res.status(404).json({ error: 'Request was not found.' });
   }
 
