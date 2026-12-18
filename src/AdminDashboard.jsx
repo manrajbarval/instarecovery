@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import './admin.css';
 
+const adminLogoUrl = `${import.meta.env.BASE_URL}logo.jpeg`;
 const statusOptions = ['Needs review', 'In progress', 'Resolved'];
 const paymentStatusOptions = ['Pending', 'Confirmed', 'Rejected'];
 
@@ -58,7 +59,7 @@ function AdminLogin({ onLogin, error, submitting }) {
     <main className="admin-login-page">
       <section className="admin-login-card">
         <a className="admin-brand admin-login-brand" href="/" aria-label="RecoveryHub home">
-          <span className="admin-brand-mark"><Icon name="shield" size={19} /></span>
+          <span className="admin-brand-mark"><img src={adminLogoUrl} alt="" /></span>
           <span>Recovery<span>Hub</span></span>
         </a>
         <p className="admin-kicker">SECURE WORKSPACE</p>
@@ -307,7 +308,7 @@ export default function AdminDashboard() {
       <aside className={`admin-sidebar${sidebarOpen ? ' open' : ''}`}>
         <button className="admin-sidebar-close" type="button" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}>×</button>
         <a className="admin-brand" href="/" aria-label="RecoveryHub home">
-          <span className="admin-brand-mark"><Icon name="shield" size={19} /></span>
+          <span className="admin-brand-mark"><img src={adminLogoUrl} alt="" /></span>
           <span>Recovery<span>Hub</span></span>
         </a>
 

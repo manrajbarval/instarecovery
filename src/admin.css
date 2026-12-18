@@ -66,6 +66,7 @@
 
 .admin-brand > span:last-child > span { color: var(--admin-accent); }
 .admin-brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; background: #eeeaff; color: var(--admin-accent); }
+.admin-brand-mark img { width: 35px; height: 35px; border-radius: 9px; object-fit: cover; }
 .admin-workspace-label { margin: 45px 11px 12px; color: #a0a7b6; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; }
 .admin-nav { display: grid; gap: 5px; }
 .admin-nav-link { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: #727b8f; text-align: left; cursor: pointer; }

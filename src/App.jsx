@@ -5,6 +5,7 @@ import AdminDashboard from './AdminDashboard.jsx';
 const appBase = import.meta.env.BASE_URL;
 const routeUrl = (path) => `${appBase}${path.replace(/^\//, '')}`;
 const assetUrl = (path) => `${appBase}assets/${path}`;
+const logoUrl = `${appBase}logo.jpeg`;
 const requestHistoryKey = 'recoveryhub-request-history';
 
 const readRequestHistory = () => {
@@ -41,7 +42,7 @@ const updateRequestInHistory = (requestId, updates) => {
   localStorage.setItem(requestHistoryKey, JSON.stringify(history));
 };
 
-const ShieldIcon = () => <span className="shield-mark" aria-hidden="true">✓</span>;
+const ShieldIcon = () => <img className="shield-mark logo-mark" src={logoUrl} alt="" />;
 const InstagramIcon = () => <img className="instagram-mark" src={assetUrl('insta.jpg')} alt="Instagram" />;
 const LockIcon = () => <span className="lock-mark" aria-hidden="true">⌑</span>;
 const MenuIcon = () => <span aria-hidden="true">☰</span>;
