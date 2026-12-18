@@ -331,6 +331,30 @@ app.post('/api/requests/:id/payment', submissionLimiter, asyncRoute(async (req, 
   return res.json({ paymentStatus: 'Pending', requestId: id });
 }));
 
+app.post('/api/payment', submissionLimiter, asyncRoute(async (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  const utr = typeof req.body?.utr === 'string' ? req.body.utr.trim().toUpperCase() : '';
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+  if (!/^[A-Z0-9]{6,35}$/.test(utr)) {
+    return res.status(400).json({ error: 'Enter a valid UTR or transaction reference ID.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const result = await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { utr, paymentStatus: 'Pending', paymentSubmittedAt: new Date() } }
+  );
+
+  if (result.matchedCount === 0) {
+    return res.status(404).json({ error: 'Request was not found.' });
+  }
+
+  return res.json({ paymentStatus: 'Pending', requestId: id });
+}));
+
 app.patch('/api/requests/:id/payment-status', requireAdmin, asyncRoute(async (req, res) => {
   const { id } = req.params;
   const { paymentStatus } = req.body || {};
