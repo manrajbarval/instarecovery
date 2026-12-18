@@ -134,7 +134,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     let active = true;
-    apiRequest('/api/auth/me')
+    apiRequest('/api/auth/me', { method: 'POST' })
       .then(({ user }) => {
         if (!active) return;
         setAdminUser(user);
@@ -244,7 +244,7 @@ export default function AdminDashboard() {
     setRequestError('');
     try {
       const { request } = await apiRequest(`/api/requests/${encodeURIComponent(id)}/status`, {
-        method: 'PATCH',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
@@ -262,7 +262,7 @@ export default function AdminDashboard() {
     setRequestError('');
     try {
       await apiRequest(`/api/requests/${encodeURIComponent(id)}/payment-status`, {
-        method: 'PATCH',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ paymentStatus })
       });
@@ -281,7 +281,7 @@ export default function AdminDashboard() {
     setRequestError('');
     try {
       const { settings: savedSettings } = await apiRequest('/api/settings', {
-        method: 'PATCH',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings)
       });

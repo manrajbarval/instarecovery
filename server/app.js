@@ -236,6 +236,11 @@ app.get('/api/auth/me', requireAdmin, (req, res) => {
   return res.json({ user: { email: session.email } });
 });
 
+app.post('/api/auth/me', requireAdmin, (req, res) => {
+  const session = readSessionToken(req);
+  return res.json({ user: { email: session.email } });
+});
+
 app.post('/api/auth/logout', (_req, res) => {
   res.clearCookie(cookieName, {
     httpOnly: true,
@@ -302,6 +307,30 @@ app.patch('/api/requests/:id/payment', submissionLimiter, asyncRoute(async (req,
   });
 }));
 
+app.post('/api/requests/:id/payment', submissionLimiter, asyncRoute(async (req, res) => {
+  const utr = typeof req.body?.utr === 'string' ? req.body.utr.trim().toUpperCase() : '';
+  const { id } = req.params;
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+  if (!/^[A-Z0-9]{6,35}$/.test(utr)) {
+    return res.status(400).json({ error: 'Enter a valid UTR or transaction reference ID.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const result = await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { utr, paymentStatus: 'Pending', paymentSubmittedAt: new Date() } }
+  );
+
+  if (result.matchedCount === 0) {
+    return res.status(404).json({ error: 'Request was not found.' });
+  }
+
+  return res.json({ paymentStatus: 'Pending', requestId: id });
+}));
+
 app.patch('/api/requests/:id/payment-status', requireAdmin, asyncRoute(async (req, res) => {
   const { id } = req.params;
   const { paymentStatus } = req.body || {};
@@ -348,6 +377,37 @@ app.patch('/api/requests/:id/payment-status', requireAdmin, asyncRoute(async (re
     requestId: result._id.toString(),
     paymentStatus
   });
+}));
+
+app.post('/api/requests/:id/payment-status', requireAdmin, asyncRoute(async (req, res) => {
+  const { id } = req.params;
+  const { paymentStatus } = req.body || {};
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+  if (!['Pending', 'Confirmed', 'Rejected'].includes(paymentStatus)) {
+    return res.status(400).json({ error: 'Choose a valid payment status.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const existing = await collection.findOne(
+    { _id: new ObjectId(id) },
+    { projection: { utr: 1, paymentStatus: 1 } }
+  );
+  if (!existing?.utr) {
+    return res.status(404).json({ error: 'Payment request was not found.' });
+  }
+  if (['Confirmed', 'Rejected'].includes(existing.paymentStatus)) {
+    return res.status(409).json({ error: 'This payment status is final and cannot be changed.' });
+  }
+
+  await collection.updateOne(
+    { _id: new ObjectId(id), utr: { $exists: true } },
+    { $set: { paymentStatus, paymentStatusUpdatedAt: new Date() } }
+  );
+
+  return res.json({ requestId: id, paymentStatus });
 }));
 
 app.get('/api/requests/:id/status', asyncRoute(async (req, res) => {
@@ -446,6 +506,30 @@ app.patch('/api/requests/:id/status', requireAdmin, asyncRoute(async (req, res) 
       createdAt: document.createdAt.toISOString()
     }
   });
+}));
+
+app.post('/api/requests/:id/status', requireAdmin, asyncRoute(async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body || {};
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid request ID.' });
+  }
+  if (!isRequestStatus(status)) {
+    return res.status(400).json({ error: 'Choose a valid request status.' });
+  }
+
+  const collection = await getRequestsCollection();
+  const result = await collection.findOneAndUpdate(
+    { _id: new ObjectId(id) },
+    { $set: { status } },
+    { returnDocument: 'after' }
+  );
+
+  if (!result) {
+    return res.status(404).json({ error: 'Request was not found.' });
+  }
+
+  return res.json({ requestId: id, status });
 }));
 
 app.use((error, _req, res, _next) => {

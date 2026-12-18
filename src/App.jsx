@@ -124,7 +124,7 @@ function QRPaymentPage() {
 
     try {
       const response = await fetch(routeUrl(`api/requests/${encodeURIComponent(currentRequest.requestId)}/payment`), {
-        method: 'PATCH',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ utr: cleanUtr })
       });
