@@ -188,7 +188,7 @@ app.get('/api/settings', asyncRoute(async (_req, res) => {
   res.json({ settings: await getPublicSettings() });
 }));
 
-app.patch('/api/settings', requireAdmin, asyncRoute(async (req, res) => {
+async function updateSettings(req, res) {
   const whatsappNumber = typeof req.body?.whatsappNumber === 'string' ? req.body.whatsappNumber.trim().replace(/\D/g, '') : '';
   const whatsappMessage = typeof req.body?.whatsappMessage === 'string' ? req.body.whatsappMessage.trim() : '';
   const upiId = typeof req.body?.upiId === 'string' ? req.body.upiId.trim() : '';
@@ -210,7 +210,10 @@ app.patch('/api/settings', requireAdmin, asyncRoute(async (req, res) => {
   );
 
   res.json({ settings });
-}));
+}
+
+app.patch('/api/settings', requireAdmin, asyncRoute(updateSettings));
+app.post('/api/settings', requireAdmin, asyncRoute(updateSettings));
 
 app.post('/api/auth/login', loginLimiter, (req, res) => {
   if (!hasAdminConfig()) {
