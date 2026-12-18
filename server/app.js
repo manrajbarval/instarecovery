@@ -281,7 +281,7 @@ app.patch('/api/requests/:id/payment', submissionLimiter, asyncRoute(async (req,
   }
 
   const collection = await getRequestsCollection();
-  const result = await collection.findOneAndUpdate(
+  const result = await collection.updateOne(
     { _id: new ObjectId(id) },
     {
       $set: {
@@ -289,17 +289,16 @@ app.patch('/api/requests/:id/payment', submissionLimiter, asyncRoute(async (req,
         paymentStatus: 'Pending',
         paymentSubmittedAt: new Date()
       }
-    },
-    { returnDocument: 'after' }
+    }
   );
 
-  if (!result) {
+  if (result.matchedCount === 0) {
     return res.status(404).json({ error: 'Request was not found.' });
   }
 
   return res.json({
     paymentStatus: 'Pending',
-    requestId: result._id.toString()
+    requestId: id
   });
 }));
 

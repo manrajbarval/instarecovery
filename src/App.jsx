@@ -128,9 +128,15 @@ function QRPaymentPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ utr: cleanUtr })
       });
-      const result = await response.json().catch(() => ({}));
+      const contentType = response.headers.get('content-type') || '';
+      const result = contentType.includes('application/json')
+        ? await response.json().catch(() => ({}))
+        : {};
       if (!response.ok) {
-        throw new Error(result.error || 'Unable to submit payment verification.');
+        throw new Error(
+          result.error ||
+          (contentType.includes('text/html') ? 'Payment API route is not deployed correctly.' : 'Unable to submit payment verification.')
+        );
       }
     } catch (submitError) {
       setUtrError(submitError instanceof Error ? submitError.message : 'Unable to submit payment verification.');
