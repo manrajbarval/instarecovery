@@ -160,6 +160,7 @@ const submissionLimiter = rateLimit({
 const defaultSettings = {
   whatsappNumber: '919982706764',
   whatsappMessage: 'Hi RecoveryHub support, mujhe apni account request/payment ke baare mein help chahiye.',
+  telegramUrl: 'https://t.me/PriyaIDHelp',
   upiId: 'bharatpe2e0n0z8f9n94389@unitype',
   paymentAmount: '499',
   merchantName: 'RECOVERY HUB'
@@ -191,17 +192,27 @@ app.get('/api/settings', asyncRoute(async (_req, res) => {
 async function updateSettings(req, res) {
   const whatsappNumber = typeof req.body?.whatsappNumber === 'string' ? req.body.whatsappNumber.trim().replace(/\D/g, '') : '';
   const whatsappMessage = typeof req.body?.whatsappMessage === 'string' ? req.body.whatsappMessage.trim() : '';
+  const telegramUrl = typeof req.body?.telegramUrl === 'string' ? req.body.telegramUrl.trim() : '';
   const upiId = typeof req.body?.upiId === 'string' ? req.body.upiId.trim() : '';
   const paymentAmount = typeof req.body?.paymentAmount === 'string' ? req.body.paymentAmount.trim() : '';
   const merchantName = typeof req.body?.merchantName === 'string' ? req.body.merchantName.trim() : '';
 
   if (!/^\d{8,15}$/.test(whatsappNumber)) return res.status(400).json({ error: 'Enter a WhatsApp number with country code (8–15 digits).' });
   if (whatsappMessage.length < 5 || whatsappMessage.length > 500) return res.status(400).json({ error: 'Enter a WhatsApp message between 5 and 500 characters.' });
+  try {
+    const parsedTelegramUrl = new URL(telegramUrl);
+    const telegramHost = parsedTelegramUrl.hostname.toLowerCase();
+    if (!['https:', 'http:'].includes(parsedTelegramUrl.protocol) || !['t.me', 'telegram.me', 'telegram.org'].includes(telegramHost)) {
+      return res.status(400).json({ error: 'Enter a valid Telegram link.' });
+    }
+  } catch {
+    return res.status(400).json({ error: 'Enter a valid Telegram link.' });
+  }
   if (!upiId || upiId.length > 120) return res.status(400).json({ error: 'Enter a valid UPI ID.' });
   if (!/^\d+(?:\.\d{1,2})?$/.test(paymentAmount)) return res.status(400).json({ error: 'Enter a valid payment amount.' });
   if (!merchantName || merchantName.length > 80) return res.status(400).json({ error: 'Enter a valid merchant name.' });
 
-  const settings = { whatsappNumber, whatsappMessage, upiId, paymentAmount, merchantName };
+  const settings = { whatsappNumber, whatsappMessage, telegramUrl, upiId, paymentAmount, merchantName };
   const collection = await getSettingsCollection();
   await collection.updateOne(
     { key: 'public_settings' },
