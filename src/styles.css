@@ -1722,3 +1722,99 @@ h1 {
   .status-header .assistance-brand { font-size: 18px; }
   .my-request-header-link { font-size: 10px; }
 }
+
+/* Light user-facing theme */
+.site-shell,
+.assistance-page,
+.qr-payment-page,
+.payment-status-page {
+  --user-ink: #20283a;
+  --user-muted: #687087;
+  color: var(--user-ink);
+}
+
+.site-shell {
+  background: #f7f8fc;
+  color: var(--user-ink);
+}
+.site-shell .header { background: rgba(255,255,255,.96); border-bottom-color: #e8ebf3; }
+.site-shell .nav-links a { color: #667087; }
+.site-shell .hero { background: radial-gradient(circle at 82% 30%, rgba(105,88,216,.10), transparent 32%), #fff; }
+.site-shell h1 { color: #252d42; }
+.site-shell .lead,
+.site-shell .section-heading p,
+.site-shell .about-section p,
+.site-shell .contact-heading p,
+.site-shell .service-card p,
+.site-shell .contact-grid p,
+.site-shell .trust-line,
+.site-shell .stats span { color: var(--user-muted); }
+.site-shell .assistance-panel,
+.site-shell .service-card,
+.site-shell .contact-grid article { background: #fff; border-color: #e6e8ef; color: var(--user-ink); box-shadow: 0 14px 45px rgba(35,45,75,.06); }
+.site-shell .stats,
+.site-shell .about-section,
+.site-shell footer { border-color: #e8ebf3; background: #fff; }
+.site-shell footer { color: #747d94; }
+
+.assistance-page,
+.qr-payment-page,
+.payment-status-page {
+  background: #f7f8fc;
+}
+.assistance-header,
+.status-header { background: #fff; border-bottom-color: #e8ebf3; }
+.assistance-brand { color: #252d42; }
+.assistance-main,
+.qr-payment-main,
+.status-main {
+  background:
+    radial-gradient(circle at 84% 20%, rgba(105,88,216,.08), transparent 28%),
+    #f7f8fc;
+}
+.assistance-page::before { opacity: .12; }
+.assistance-card,
+.qr-payment-card,
+.status-card {
+  background: #fff;
+  color: var(--user-ink);
+  border-color: #e3e6ef;
+  box-shadow: 0 22px 60px rgba(35,45,75,.10);
+  backdrop-filter: none;
+}
+.assistance-card h1,
+.qr-page-title,
+.status-card h1 { color: #252d42; -webkit-text-fill-color: #252d42; }
+.service-subtitle,
+.qr-page-subtitle,
+.status-eyebrow,
+.status-details dt,
+.safety-note,
+.selection-status { color: #697087; }
+.assistance-card label,
+.verified-field legend { color: #424b61; }
+.input-wrap,
+.assistance-card select,
+.assistance-card .request-field,
+.verified-options { background: #fff; border-color: #dfe3ec; }
+.input-wrap input,
+.assistance-card select,
+.assistance-card .request-field { color: #252d42; }
+.input-wrap input::placeholder,
+.assistance-card .request-field::placeholder { color: #9aa1b2; }
+.independent-warning,
+.request-data-notice { background: #f4f3ff; color: #5d657a; }
+.fee-box { background: #fafaff; border-color: #e5e2fb; color: #6b7285; box-shadow: none; }
+.fee-box strong { color: #252d42; }
+.assistance-footer,
+.status-footer { background: #fff; border-color: #e8ebf3; color: #747d94; }
+.status-details { border-color: #e8ebf3; }
+.status-details div { border-color: #edf0f5; }
+.status-details dd { color: #343c52; }
+.status-badge { background: #fff4df; color: #9a6a21; }
+.qr-amount { color: #252d42; }
+.qr-apps,
+.qr-instruction,
+.upi-id,
+.qr-verification small { color: #697087; }
+.qr-frame { box-shadow: 0 10px 28px rgba(35,45,75,.12); }

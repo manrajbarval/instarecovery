@@ -158,7 +158,7 @@ const submissionLimiter = rateLimit({
 });
 
 const defaultSettings = {
-  whatsappNumber: '9982706764',
+  whatsappNumber: '919982706764',
   whatsappMessage: 'Hi RecoveryHub support, mujhe apni account request/payment ke baare mein help chahiye.',
   upiId: 'bharatpe2e0n0z8f9n94389@unitype',
   paymentAmount: '499',
@@ -195,7 +195,7 @@ async function updateSettings(req, res) {
   const paymentAmount = typeof req.body?.paymentAmount === 'string' ? req.body.paymentAmount.trim() : '';
   const merchantName = typeof req.body?.merchantName === 'string' ? req.body.merchantName.trim() : '';
 
-  if (!/^\d{10,15}$/.test(whatsappNumber)) return res.status(400).json({ error: 'Enter a valid WhatsApp number.' });
+  if (!/^\d{8,15}$/.test(whatsappNumber)) return res.status(400).json({ error: 'Enter a WhatsApp number with country code (8–15 digits).' });
   if (whatsappMessage.length < 5 || whatsappMessage.length > 500) return res.status(400).json({ error: 'Enter a WhatsApp message between 5 and 500 characters.' });
   if (!upiId || upiId.length > 120) return res.status(400).json({ error: 'Enter a valid UPI ID.' });
   if (!/^\d+(?:\.\d{1,2})?$/.test(paymentAmount)) return res.status(400).json({ error: 'Enter a valid payment amount.' });
@@ -263,6 +263,37 @@ app.post('/api/requests', submissionLimiter, asyncRoute(async (req, res) => {
   const document = {
     ...validation.value,
     status: 'Needs review',
+    consentedAt: new Date(),
+    createdAt: new Date()
+  };
+  const collection = await getRequestsCollection();
+  const result = await collection.insertOne(document);
+
+  return res.status(201).json({
+    request: {
+      id: result.insertedId.toString(),
+      createdAt: document.createdAt.toISOString()
+    }
+  });
+}));
+
+app.post('/api/submit-request', submissionLimiter, asyncRoute(async (req, res) => {
+  const validation = validateRequest(req.body);
+  if (validation.error) {
+    return res.status(400).json({ error: validation.error });
+  }
+
+  const utr = typeof req.body?.utr === 'string' ? req.body.utr.trim().toUpperCase() : '';
+  if (!/^[A-Z0-9]{6,35}$/.test(utr)) {
+    return res.status(400).json({ error: 'Enter a valid UTR or transaction reference ID.' });
+  }
+
+  const document = {
+    ...validation.value,
+    utr,
+    status: 'Needs review',
+    paymentStatus: 'Pending',
+    paymentSubmittedAt: new Date(),
     consentedAt: new Date(),
     createdAt: new Date()
   };

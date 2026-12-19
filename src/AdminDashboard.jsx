@@ -382,7 +382,7 @@ export default function AdminDashboard() {
                 <div><h2>Public site settings</h2><p>Update WhatsApp support and payment details.</p></div>
               </div>
               <form className="admin-settings-form" onSubmit={saveSettings}>
-                <label>WhatsApp number<input value={settings.whatsappNumber} onChange={(event) => setSettings((current) => ({ ...current, whatsappNumber: event.target.value }))} inputMode="tel" placeholder="9982706764" /></label>
+                <label>WhatsApp number with country code<input value={settings.whatsappNumber} onChange={(event) => setSettings((current) => ({ ...current, whatsappNumber: event.target.value }))} inputMode="tel" placeholder="919982706764" /></label>
                 <label>WhatsApp default message<textarea value={settings.whatsappMessage} onChange={(event) => setSettings((current) => ({ ...current, whatsappMessage: event.target.value }))} rows={4} /></label>
                 <label>UPI ID<input value={settings.upiId} onChange={(event) => setSettings((current) => ({ ...current, upiId: event.target.value }))} placeholder="example@upi" /></label>
                 <label>Payment amount<input value={settings.paymentAmount} onChange={(event) => setSettings((current) => ({ ...current, paymentAmount: event.target.value }))} inputMode="decimal" placeholder="499" /></label>

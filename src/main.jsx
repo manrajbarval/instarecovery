@@ -5,7 +5,7 @@ import './styles.css';
 
 function WhatsAppSupport() {
   const [settings, setSettings] = React.useState({
-    whatsappNumber: '9982706764',
+    whatsappNumber: '919982706764',
     whatsappMessage: 'Hi RecoveryHub support, mujhe apni account request/payment ke baare mein help chahiye.'
   });
 
@@ -21,8 +21,8 @@ function WhatsAppSupport() {
   const path = window.location.pathname.replace(/\/$/, '');
   if (path === '/admin') return null;
 
-  const countryCode = settings.whatsappNumber.startsWith('91') ? '' : '91';
-  const supportUrl = `https://wa.me/${countryCode}${settings.whatsappNumber}?text=${encodeURIComponent(settings.whatsappMessage)}`;
+  const whatsappNumber = (settings.whatsappNumber || '').replace(/\D/g, '');
+  const supportUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(settings.whatsappMessage)}`;
 
   return (
     <a

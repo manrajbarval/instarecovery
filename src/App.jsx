@@ -117,25 +117,31 @@ function QRPaymentPage() {
       return;
     }
     setUtrError('');
-    const currentRequest = JSON.parse(localStorage.getItem('recoveryhub-last-request') || '{}');
-    if (!currentRequest.requestId) {
-      setUtrError('Request ID is missing. Please submit the account details again.');
+    let draft = {};
+    try {
+      draft = JSON.parse(localStorage.getItem('recoveryhub-request-draft') || '{}');
+    } catch {
+      draft = {};
+    }
+    if (!draft.platform || !draft.username || !draft.issue) {
+      setUtrError('Request details are missing. Please fill the account form again.');
       return;
     }
 
+    let submitResult = {};
     try {
-      const response = await fetch(routeUrl(`api/payment?id=${encodeURIComponent(currentRequest.requestId)}`), {
+      const response = await fetch(routeUrl('api/submit-request'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ utr: cleanUtr })
+        body: JSON.stringify({ ...draft, utr: cleanUtr })
       });
       const contentType = response.headers.get('content-type') || '';
-      const result = contentType.includes('application/json')
+      submitResult = contentType.includes('application/json')
         ? await response.json().catch(() => ({}))
         : {};
       if (!response.ok) {
         throw new Error(
-          result.error ||
+          submitResult.error ||
           (contentType.includes('text/html') ? 'Payment API route is not deployed correctly.' : 'Unable to submit payment verification.')
         );
       }
@@ -145,13 +151,21 @@ function QRPaymentPage() {
     }
 
     setUtrSubmitted(true);
+    const currentRequest = {
+      ...draft,
+      requestId: submitResult.request?.id,
+      createdAt: submitResult.request?.createdAt
+    };
     const paymentReceipt = {
       ...currentRequest,
       utr: cleanUtr,
       paymentStatus: 'Pending',
       submittedAt: new Date().toISOString()
     };
+    localStorage.removeItem('recoveryhub-request-draft');
     localStorage.setItem('recoveryhub-payment-status', JSON.stringify(paymentReceipt));
+    localStorage.setItem('recoveryhub-last-request', JSON.stringify(paymentReceipt));
+    saveRequestToHistory(paymentReceipt);
     updateRequestInHistory(currentRequest.requestId, paymentReceipt);
     setSuccessPopup(true);
   };
@@ -298,40 +312,19 @@ function AssistancePage({ platform }) {
       return;
     }
     setError('');
-    setIsSubmitting(true);
-    try {
-      const response = await fetch(routeUrl('api/requests'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          platform,
-          username: cleanUsername,
-          issue,
-          fullName: fullName.trim(),
-          suspendedDate,
-          followersRange,
-          verified,
-          consent
-        })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result.error || 'Unable to submit your request. Please try again.');
-      }
-      const receipt = {
-        platform,
-        username: cleanUsername,
-        issue,
-        requestId: result.request.id,
-        createdAt: result.request.createdAt
-      };
-      localStorage.setItem('recoveryhub-last-request', JSON.stringify(receipt));
-      saveRequestToHistory(receipt);
-      window.location.assign(routeUrl('qr-payment'));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to submit your request. Please try again.');
-      setIsSubmitting(false);
-    }
+    const draft = {
+      platform,
+      username: cleanUsername,
+      issue,
+      fullName: fullName.trim(),
+      suspendedDate,
+      followersRange,
+      verified,
+      consent
+    };
+    localStorage.setItem('recoveryhub-request-draft', JSON.stringify(draft));
+    localStorage.setItem('recoveryhub-last-request', JSON.stringify(draft));
+    window.location.assign(routeUrl('qr-payment'));
   };
 
   if (submitted) {

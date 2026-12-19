@@ -71,3 +71,24 @@ test('payment endpoint rejects invalid UTR values before database access', async
   assert.equal(response.status, 400);
   assert.match((await response.json()).error, /UTR/i);
 });
+
+test('submit-request endpoint rejects invalid UTR before database access', async () => {
+  const response = await fetch(`${baseUrl}/api/submit-request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      platform: 'Instagram',
+      username: 'demo_user',
+      issue: 'Unable to Log In',
+      fullName: 'Demo User',
+      suspendedDate: '2025-03-10',
+      followersRange: '1,001-10,000',
+      verified: 'No',
+      consent: true,
+      utr: 'bad'
+    })
+  });
+
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /UTR/i);
+});
