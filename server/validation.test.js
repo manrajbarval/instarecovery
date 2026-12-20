@@ -7,6 +7,7 @@ const validRequest = {
   username: ' @demo_user ',
   issue: 'Unable to Log In',
   fullName: 'Demo User',
+  mobileNumber: '+919876543210',
   suspendedDate: '2025-03-10',
   followersRange: '1,001-10,000',
   verified: 'No',
@@ -22,6 +23,7 @@ test('validates and normalizes a supported request', () => {
       username: 'demo_user',
       issue: 'Unable to Log In',
       fullName: 'Demo User',
+      mobileNumber: '+919876543210',
       suspendedDate: '2025-03-10',
       followersRange: '1,001-10,000',
       verified: 'No'
@@ -41,6 +43,7 @@ test('does not pass through fields outside the request form', () => {
     'followersRange',
     'fullName',
     'issue',
+    'mobileNumber',
     'platform',
     'suspendedDate',
     'username',

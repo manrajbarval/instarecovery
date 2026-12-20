@@ -81,6 +81,7 @@ test('submit-request endpoint rejects invalid UTR before database access', async
       username: 'demo_user',
       issue: 'Unable to Log In',
       fullName: 'Demo User',
+      mobileNumber: '+919876543210',
       suspendedDate: '2025-03-10',
       followersRange: '1,001-10,000',
       verified: 'No',

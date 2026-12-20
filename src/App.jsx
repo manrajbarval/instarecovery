@@ -255,6 +255,7 @@ function AssistancePage({ platform }) {
   const [suspendedDate, setSuspendedDate] = useState('');
   const [followersRange, setFollowersRange] = useState('');
   const [verified, setVerified] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
   const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -275,6 +276,7 @@ function AssistancePage({ platform }) {
     && Boolean(suspendedDate)
     && Boolean(followersRange)
     && Boolean(verified)
+    && /^\+?\d{8,15}$/.test(mobileNumber.trim())
     && consent;
   const issues = isInstagram
     ? ['Disabled Account', 'Suspended Account', 'Blocked / Restricted Account', 'Deleted Account', 'Hacked Account', 'Locked Account', 'Temporarily Deactivated Account', 'Unable to Log In', 'Other Account Issue']
@@ -303,6 +305,10 @@ function AssistancePage({ platform }) {
       setError('Complete the remaining account details.');
       return;
     }
+    if (!/^\+?\d{8,15}$/.test(mobileNumber.trim())) {
+      setError('Enter a valid mobile number with country code.');
+      return;
+    }
     if (!consent) {
       setError('Consent is required to submit these details.');
       return;
@@ -316,6 +322,7 @@ function AssistancePage({ platform }) {
       suspendedDate,
       followersRange,
       verified,
+      mobileNumber: mobileNumber.trim(),
       consent
     };
     localStorage.setItem('recoveryhub-request-draft', JSON.stringify(draft));
@@ -368,6 +375,9 @@ function AssistancePage({ platform }) {
           </label>
           <label>{platform} Account Full Name
             <input className="request-field" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Enter your full name" maxLength={100} />
+          </label>
+          <label>Mobile Number (with country code)
+            <input className="request-field" type="tel" inputMode="tel" autoComplete="tel" value={mobileNumber} onChange={(event) => setMobileNumber(event.target.value)} placeholder="+91 9876543210" maxLength={18} />
           </label>
           <label>When was your account suspended?
             <input className="request-field" type="date" value={suspendedDate} onChange={(event) => setSuspendedDate(event.target.value)} max={new Date().toISOString().slice(0, 10)} />

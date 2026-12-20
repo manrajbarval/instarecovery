@@ -53,6 +53,9 @@ export function validateRequest(input) {
   const suspendedDate = input.suspendedDate;
   const followersRange = input.followersRange;
   const verified = input.verified;
+  const mobileNumber = typeof input.mobileNumber === 'string'
+    ? input.mobileNumber.trim().replace(/[^\d+]/g, '')
+    : '';
 
   if (!Object.hasOwn(issuesByPlatform, platform)) {
     return { error: 'Choose a supported platform.' };
@@ -75,6 +78,9 @@ export function validateRequest(input) {
   if (verified !== 'Yes' && verified !== 'No') {
     return { error: 'Select whether the account had a verified badge.' };
   }
+  if (!/^\+?\d{8,15}$/.test(mobileNumber)) {
+    return { error: 'Enter a valid mobile number with country code.' };
+  }
   if (input.consent !== true) {
     return { error: 'Consent is required to submit these details.' };
   }
@@ -87,7 +93,8 @@ export function validateRequest(input) {
       fullName,
       suspendedDate,
       followersRange,
-      verified
+      verified,
+      mobileNumber
     }
   };
 }

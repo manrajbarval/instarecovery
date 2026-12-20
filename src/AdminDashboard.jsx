@@ -540,6 +540,7 @@ export default function AdminDashboard() {
             </div>
             <dl className="admin-details-list">
               <div><dt>Full name</dt><dd>{selectedRequest.fullName}</dd></div>
+              <div><dt>Mobile number</dt><dd>{selectedRequest.mobileNumber}</dd></div>
               <div><dt>Username</dt><dd>@{selectedRequest.username}</dd></div>
               <div><dt>Platform</dt><dd>{selectedRequest.platform}</dd></div>
               <div><dt>Issue</dt><dd>{selectedRequest.issue}</dd></div>

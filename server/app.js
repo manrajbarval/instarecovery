@@ -519,7 +519,7 @@ app.get('/api/requests/:id/status', asyncRoute(async (req, res) => {
   const collection = await getRequestsCollection();
   const document = await collection.findOne(
     { _id: new ObjectId(id) },
-    { projection: { platform: 1, username: 1, issue: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
+    { projection: { platform: 1, username: 1, issue: 1, fullName: 1, mobileNumber: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
   );
 
   if (!document) {
@@ -532,6 +532,8 @@ app.get('/api/requests/:id/status', asyncRoute(async (req, res) => {
       platform: document.platform,
       username: document.username,
       issue: document.issue,
+      fullName: document.fullName,
+      mobileNumber: document.mobileNumber,
       serviceStatus: document.status,
       utr: document.utr || null,
       paymentStatus: document.paymentStatus || (document.utr ? 'Pending' : 'Not submitted'),
@@ -545,7 +547,7 @@ app.get('/api/requests', requireAdmin, asyncRoute(async (_req, res) => {
   const collection = await getRequestsCollection();
   const documents = await collection.find(
     {},
-    { projection: { platform: 1, username: 1, issue: 1, fullName: 1, suspendedDate: 1, followersRange: 1, verified: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
+    { projection: { platform: 1, username: 1, issue: 1, fullName: 1, mobileNumber: 1, suspendedDate: 1, followersRange: 1, verified: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
   ).sort({ createdAt: -1 }).limit(500).toArray();
 
   return res.json({
@@ -555,6 +557,7 @@ app.get('/api/requests', requireAdmin, asyncRoute(async (_req, res) => {
       username: document.username,
       issue: document.issue,
       fullName: document.fullName,
+      mobileNumber: document.mobileNumber,
       suspendedDate: document.suspendedDate,
       followersRange: document.followersRange,
       verified: document.verified,
@@ -581,7 +584,7 @@ app.patch('/api/requests/:id/status', requireAdmin, asyncRoute(async (req, res) 
   const result = await collection.findOneAndUpdate(
     { _id: new ObjectId(id) },
     { $set: { status } },
-    { returnDocument: 'after', projection: { platform: 1, username: 1, issue: 1, fullName: 1, suspendedDate: 1, followersRange: 1, verified: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
+    { returnDocument: 'after', projection: { platform: 1, username: 1, issue: 1, fullName: 1, mobileNumber: 1, suspendedDate: 1, followersRange: 1, verified: 1, status: 1, utr: 1, paymentStatus: 1, paymentSubmittedAt: 1, createdAt: 1 } }
   );
 
   if (!result) {
@@ -596,6 +599,7 @@ app.patch('/api/requests/:id/status', requireAdmin, asyncRoute(async (req, res) 
       username: document.username,
       issue: document.issue,
       fullName: document.fullName,
+      mobileNumber: document.mobileNumber,
       suspendedDate: document.suspendedDate,
       followersRange: document.followersRange,
       verified: document.verified,
