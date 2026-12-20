@@ -2001,3 +2001,33 @@ h1 {
 .status-details div { border-color: rgba(142,151,195,.10) !important; }
 .status-details dd { color: #eef1fb !important; }
 .qr-amount { color: #f3f4fa !important; }
+
+/* Keep user-facing copy legible against the original dark theme. */
+.site-shell .lead,
+.site-shell .trust-line,
+.site-shell .section-heading p,
+.site-shell .about-section p,
+.site-shell .contact-heading p,
+.site-shell .service-card p,
+.site-shell .contact-grid p,
+.site-shell .stats span { color: #b4bdd3 !important; }
+.site-shell .assistance-panel > p,
+.assistance-panel > p,
+.assistance-card .service-subtitle,
+.assistance-card .independent-warning,
+.assistance-card .request-data-notice,
+.assistance-card .selection-status,
+.assistance-card .safety-note { color: #c9cfe0 !important; }
+.assistance-card label,
+.verified-field legend { color: #f1f3fb !important; }
+.input-wrap input,
+.assistance-card select,
+.assistance-card .request-field { color: #eef1fb !important; }
+.input-wrap input::placeholder,
+.assistance-card .request-field::placeholder { color: #adb5ca !important; opacity: 1; }
+.assistance-card select option { color: #eef1fb; background: #17183e; }
+.status-card .status-details dt,
+.status-card .status-details dd,
+.status-card .status-note,
+.my-request-card .status-details dt,
+.my-request-card .status-details dd { color: #eef1fb !important; }

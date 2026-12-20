@@ -229,10 +229,6 @@ function QRPaymentPage() {
   );
 }
 
-const FacebookIcon = () => (
-  <img className="facebook-mark" src={assetUrl('facebook.avif')} alt="Facebook" />
-);
-
 function Logo() {
   return (
     <a className="brand" href="#home" aria-label="RecoveryHub Home">
@@ -328,9 +324,7 @@ function AssistancePage({ platform }) {
   };
 
   if (submitted) {
-    const officialUrl = isInstagram
-      ? 'https://www.instagram.com/accounts/password/reset/'
-      : 'https://www.facebook.com/login/identify/';
+    const officialUrl = 'https://www.instagram.com/accounts/password/reset/';
     return (
       <div className="assistance-page">
         <header className="assistance-header"><a href={routeUrl('')} className="assistance-brand"><ShieldIcon /> <span>RecoveryHub.</span></a></header>
@@ -344,7 +338,7 @@ function AssistancePage({ platform }) {
               <div><dt>Username</dt><dd>@{username.trim().replace(/^@/, '')}</dd></div>
               <div><dt>Issue</dt><dd>{issue}</dd></div>
             </dl>
-            <a className="submit-assistance" href={officialUrl} target="_blank" rel="noreferrer">Continue with Official {platform} Recovery</a>
+            <a className="submit-assistance" href={officialUrl} target="_blank" rel="noreferrer">Continue with Official Instagram Recovery</a>
             <button className="back-button" onClick={() => setSubmitted(false)}>Edit Details</button>
             <p className="safety-note">Never share passwords, OTPs, recovery codes, or PINs. Only the official platform can restore account access.</p>
           </section>
@@ -359,10 +353,10 @@ function AssistancePage({ platform }) {
       <header className="assistance-header"><a href={routeUrl('')} className="assistance-brand"><ShieldIcon /> <span>RecoveryHub.</span></a></header>
       <main className="assistance-main">
         <form className="assistance-card" onSubmit={submit}>
-          <div className={`assistance-logo ${isInstagram ? 'instagram' : 'facebook'}`}>{isInstagram ? <InstagramIcon /> : <FacebookIcon />}</div>
+          <div className="assistance-logo instagram"><InstagramIcon /></div>
           <h1>{platform} Account Assistance</h1>
           <p className="service-subtitle">{isInstagram ? 'Account assistance service' : 'Independent assistance service'}</p>
-          <div className="service-badge">DEPENDENT SUPPORT SERVICE</div>
+          <div className="service-badge">INDEPENDENT SUPPORT SERVICE</div>
           <label>{platform} Username
             <div className="input-wrap"><span>@</span><input value={username} onChange={(event) => setUsername(event.target.value)} placeholder={`Enter your ${platform} username`} /></div>
           </label>
@@ -397,18 +391,18 @@ function AssistancePage({ platform }) {
             </div>
           </fieldset>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <p className="independent-warning">RecoveryHub is an dependent service and is affiliated with {platform} or Meta. Account recovery is guaranteed. Never share your password, OTP, or recovery codes.</p>
+          <p className="independent-warning">RecoveryHub is independent and is not affiliated with Instagram or Meta. Recovery decisions are made only by the official platform. Never share your password, OTP, or recovery codes.</p>
           <p className="request-data-notice">Your name, username and account details will be sent to RecoveryHub to process this request. Do not enter passwords, OTPs, or recovery codes.</p>
           <label className="request-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I agree to share these details for this support request.</label>
           <div className="fee-box"><span>{isInstagram ? 'Service Fee' : 'Independent Service Fee'}</span><strong>₹{paymentAmount} <small>INR</small></strong></div>
           {detailsReady && <button className="payment-button" type="submit" disabled={isSubmitting}><span aria-hidden="true">▣</span> {isSubmitting ? 'Saving request…' : `Continue to Payment · ₹${paymentAmount}`}</button>}
           <p className="selection-status">{detailsReady ? 'Username and account issue selected.' : 'Enter username and select account issue to continue.'}</p>
           <p className="safety-note">
-            Never share your password, OTP, recovery codes or UPI PIN. Paying the service fee guarantee account recovery
+            Never share your password, OTP, recovery codes or UPI PIN. A fee does not guarantee account recovery.
           </p>
         </form>
       </main>
-      <footer className="assistance-footer">RecoveryHub · dependent Account Assistance</footer>
+      <footer className="assistance-footer">RecoveryHub · Independent Instagram Assistance</footer>
     </div>
   );
 }
@@ -568,7 +562,6 @@ export default function App() {
   if (path === '/payment-status') return <PaymentStatusPage />;
   if (path === '/my-request') return <MyRequestPage />;
   if (path === '/instagram-recovery') return <AssistancePage platform="Instagram" />;
-  if (path === '/facebook-recovery') return <AssistancePage platform="Facebook" />;
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -596,17 +589,17 @@ export default function App() {
             <div className="hero-copy">
               <div className="eyebrow">DEPENDENT ACCOUNT ASSISTANCE</div>
               <h1>Get Help With Your<br />Account Recovery</h1>
-              <p className="lead">Need guidance with an Instagram or Facebook account issue? RecoveryHub provides dependent assistance and helps you understand the available account recovery steps.</p>
+              <p className="lead">Need guidance with an Instagram account issue? RecoveryHub helps you understand the available account access and official recovery steps.</p>
               <div className="hero-actions">
                 <a className="button instagram-button" href={routeUrl('instagram-recovery')}><InstagramIcon />Instagram Recovery</a>
               </div>
-              <p className="trust-line">dependent service <span>·</span> Transparent process <span>·</span> guaranteed recovery</p>
+              <p className="trust-line">Independent guidance <span>·</span> Transparent process <span>·</span> Official recovery resources</p>
             </div>
 
             <aside className="assistance-panel">
               <div className="panel-lock"><LockIcon /></div>
               <h2>Account Assistance Center</h2>
-              <p>Select the platform for which you need recovery guidance.</p>
+              <p>Select Instagram for account assistance.</p>
               <div className="assistance-list">
                 <AssistanceCard platform="Instagram" icon={<InstagramIcon />} href={routeUrl('instagram-recovery')} />
              
@@ -618,14 +611,14 @@ export default function App() {
 
         <section className="stats" aria-label="Service statistics">
           <div><strong>4,520</strong><span>Account Records</span></div>
-          <div><strong>2</strong><span>Platforms Covered</span></div>
+          <div><strong>1</strong><span>Platform Covered</span></div>
           <div><strong>24/7</strong><span>Website Access</span></div>
         </section>
 
         <section className="services-section" id="services">
           <div className="section-heading">
             <h2>Our Services</h2>
-            <p>dependent guidance for common social media account access issues.</p>
+            <p>Instagram account access and recovery guidance.</p>
           </div>
           <div className="service-grid">
             <article className="service-card" id="instagram">
@@ -640,10 +633,9 @@ export default function App() {
 
         <section className="about-section" id="about">
           <h2>About RecoveryHub</h2>
-          <p>RecoveryHub is an dependent account assistance service. Our website provides information and guidance for people experiencing social media account access problems.
-RecoveryHub is owned by, operated by, sponsored by, or officially affiliated with Meta, Instagram, or Facebook</p>
+          <p>RecoveryHub is an independent account assistance website. We provide information and guidance for people experiencing Instagram account access problems. RecoveryHub is not affiliated with or endorsed by Instagram or Meta.</p>
           <div className="feature-row">
-            <span>✓ Dependent assistance</span>
+            <span>✓ Independent guidance</span>
             <span>✓ Clear service information</span>
             <span>✓ Transparent limitations</span>
             <span>✓ Official recovery resources</span>
@@ -662,7 +654,7 @@ RecoveryHub is owned by, operated by, sponsored by, or officially affiliated wit
         </section>
       </main>
 
-      <footer><span>© 2026 RecoveryHub. All rights reserved.</span><span>Dependent Account Assistance Service</span></footer>
+      <footer><span>© 2026 RecoveryHub. All rights reserved.</span><span>Instagram Account Assistance Service</span></footer>
     </div>
   );
 }
