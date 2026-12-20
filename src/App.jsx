@@ -350,7 +350,7 @@ function AssistancePage({ platform }) {
             <p className="safety-note">Never share passwords, OTPs, recovery codes, or PINs. Only the official platform can restore account access.</p>
           </section>
         </main>
-        <footer className="assistance-footer">RecoveryHub · Independent Account Assistance</footer>
+        <footer className="assistance-footer">RecoveryHub · Dependent Account Assistance</footer>
       </div>
     );
   }
@@ -362,8 +362,8 @@ function AssistancePage({ platform }) {
         <form className="assistance-card" onSubmit={submit}>
           <div className="assistance-logo instagram"><InstagramIcon /></div>
           <h1>{platform} Account Assistance</h1>
-          <p className="service-subtitle">{isInstagram ? 'Account assistance service' : 'Independent assistance service'}</p>
-          <div className="service-badge">INDEPENDENT SUPPORT SERVICE</div>
+          <p className="service-subtitle">{isInstagram ? 'Account assistance service' : 'dependent assistance service'}</p>
+          <div className="service-badge">DEPENDENT SUPPORT SERVICE</div>
           <label>{platform} Username
             <div className="input-wrap"><span>@</span><input value={username} onChange={(event) => setUsername(event.target.value)} placeholder={`Enter your ${platform} username`} /></div>
           </label>
@@ -401,18 +401,15 @@ function AssistancePage({ platform }) {
             </div>
           </fieldset>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <p className="independent-warning">RecoveryHub is independent and is not affiliated with Instagram or Meta. Recovery decisions are made only by the official platform. Never share your password, OTP, or recovery codes.</p>
-          <p className="request-data-notice">Your name, username and account details will be sent to RecoveryHub to process this request. Do not enter passwords, OTPs, or recovery codes.</p>
+          <p className="request-data-notice">Your name, username and account details will be sent to RecoveryHub to process this request.</p>
           <label className="request-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I agree to share these details for this support request.</label>
-          <div className="fee-box"><span>{isInstagram ? 'Service Fee' : 'Independent Service Fee'}</span><strong>₹{paymentAmount} <small>INR</small></strong></div>
+          <div className="fee-box"><span>{isInstagram ? 'Service Fee' : 'Dependent Service Fee'}</span><strong>₹{paymentAmount} <small>INR</small></strong></div>
           {detailsReady && <button className="payment-button" type="submit" disabled={isSubmitting}><span aria-hidden="true">▣</span> {isSubmitting ? 'Saving request…' : `Continue to Payment · ₹${paymentAmount}`}</button>}
           <p className="selection-status">{detailsReady ? 'Username and account issue selected.' : 'Enter username and select account issue to continue.'}</p>
-          <p className="safety-note">
-            Never share your password, OTP, recovery codes or UPI PIN. A fee does not guarantee account recovery.
-          </p>
+          
         </form>
       </main>
-      <footer className="assistance-footer">RecoveryHub · Independent Instagram Assistance</footer>
+      <footer className="assistance-footer">RecoveryHub · Dependent Instagram Assistance for recovery</footer>
     </div>
   );
 }
@@ -480,7 +477,7 @@ function PaymentStatusPage() {
           <a className="status-home-button" href={routeUrl('')}>Back to Home</a>
         </section>
       </main>
-      <footer className="status-footer">RecoveryHub · Independent Account Assistance</footer>
+      <footer className="status-footer">RecoveryHub · Dependent Account Assistance</footer>
     </div>
   );
 }
@@ -603,7 +600,7 @@ export default function App() {
               <div className="hero-actions">
                 <a className="button instagram-button" href={routeUrl('instagram-recovery')}><InstagramIcon />Instagram Recovery</a>
               </div>
-              <p className="trust-line">Independent guidance <span>·</span> Transparent process <span>·</span> Official recovery resources</p>
+              <p className="trust-line">Dependent Recovery <span>·</span> Transparent process <span>·</span> Official recovery resources</p>
             </div>
 
             <aside className="assistance-panel">
@@ -643,9 +640,9 @@ export default function App() {
 
         <section className="about-section" id="about">
           <h2>About RecoveryHub</h2>
-          <p>RecoveryHub is an independent account assistance website. We provide information and guidance for people experiencing Instagram account access problems. RecoveryHub is not affiliated with or endorsed by Instagram or Meta.</p>
+          <p>RecoveryHub is an dependent account assistance website. We provide information and official recovery  for people experiencing Instagram account access problems. RecoveryHub is not affiliated with or endorsed by Instagram or Meta.</p>
           <div className="feature-row">
-            <span>✓ Independent guidance</span>
+            <span>✓ Dependent guidance</span>
             <span>✓ Clear service information</span>
             <span>✓ Transparent limitations</span>
             <span>✓ Official recovery resources</span>
