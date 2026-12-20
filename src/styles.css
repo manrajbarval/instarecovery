@@ -1919,6 +1919,107 @@ h1 {
 .assistance-card select,
 .assistance-card .request-field { color: #20283a !important; }
 
+/* Final user-side readability pass for headings and form/status copy. */
+.hero-copy h1,
+.hero-copy .lead,
+.section-heading h2,
+.section-heading p,
+.about-section h2,
+.about-section p,
+.contact-heading h2,
+.contact-heading p,
+.service-card h3,
+.service-card p,
+.contact-grid h3,
+.contact-grid p,
+.assistance-panel h2,
+.assistance-panel > p,
+.assistance-link {
+  opacity: 1;
+  text-shadow: 0 1px 12px rgba(5, 7, 28, .55);
+}
+
+.hero-copy h1,
+.section-heading h2,
+.about-section h2,
+.contact-heading h2,
+.service-card h3,
+.contact-grid h3,
+.assistance-panel h2,
+.assistance-card h1,
+.status-card h1,
+.my-request-card h1,
+.qr-page-title {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1;
+}
+
+.qr-page-title { -webkit-text-fill-color: #efb8ff !important; }
+
+.hero-copy .lead,
+.section-heading p,
+.about-section p,
+.contact-heading p,
+.service-card p,
+.contact-grid p,
+.assistance-panel > p,
+.assistance-card .service-subtitle,
+.assistance-card .safety-note,
+.assistance-card .selection-status,
+.status-note,
+.status-details dt,
+.status-details dd,
+.qr-page-subtitle,
+.qr-apps,
+.qr-instruction,
+.upi-id,
+.qr-verification small {
+  color: #cfd5e7 !important;
+  opacity: 1;
+}
+
+.assistance-card label,
+.verified-field legend,
+.input-wrap input,
+.assistance-card select,
+.assistance-card .request-field,
+.status-details dd { color: #ffffff !important; }
+
+.input-wrap input::placeholder,
+.assistance-card .request-field::placeholder { color: #c3cada !important; opacity: 1; }
+
+/* Strong, readable user-side headings over dark surfaces. */
+.hero-copy h1,
+.assistance-card h1,
+.qr-page-title,
+.status-card h1,
+.my-request-card h1,
+.section-heading h2,
+.about-section h2,
+.contact-heading h2,
+.service-card h3 {
+  text-shadow: 0 2px 18px rgba(5, 7, 28, .42);
+}
+
+.service-subtitle,
+.qr-page-subtitle,
+.status-eyebrow,
+.status-details dt,
+.status-details dd,
+.status-note,
+.safety-note,
+.selection-status,
+.qr-apps,
+.qr-instruction,
+.upi-id,
+.qr-verification small { text-shadow: 0 1px 8px rgba(5, 7, 28, .34); }
+
+.assistance-card h1,
+.status-card h1,
+.my-request-card h1 { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+.qr-page-title { color: #efb8ff !important; -webkit-text-fill-color: #efb8ff !important; }
+
 /* Restore the original dark user-facing theme; keep support buttons light where needed. */
 .site-shell {
   background: #080d22 !important;
