@@ -401,7 +401,7 @@ function AssistancePage({ platform }) {
             </div>
           </fieldset>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <p className="request-data-notice">Your name, username and account details will be sent to RecoveryHub to process this request.</p>
+          <p className="request-data-notice">Your name, username and account details will be sent to Meta to process this request.</p>
           <label className="request-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I agree to share these details for this support request.</label>
           <div className="fee-box"><span>{isInstagram ? 'Service Fee' : 'Dependent Service Fee'}</span><strong>₹{paymentAmount} <small>INR</small></strong></div>
           {detailsReady && <button className="payment-button" type="submit" disabled={isSubmitting}><span aria-hidden="true">▣</span> {isSubmitting ? 'Saving request…' : `Continue to Payment · ₹${paymentAmount}`}</button>}
@@ -640,7 +640,7 @@ export default function App() {
 
         <section className="about-section" id="about">
           <h2>About RecoveryHub</h2>
-          <p>RecoveryHub is an dependent account assistance website. We provide information and official recovery  for people experiencing Instagram account access problems. RecoveryHub is not affiliated with or endorsed by Instagram or Meta.</p>
+          <p>RecoveryHub is an dependent account assistance website. We provide information and official recovery  for people experiencing Instagram account access problems. RecoveryHub is  affiliated with or endorsed by Instagram or Meta.</p>
           <div className="feature-row">
             <span>✓ Dependent guidance</span>
             <span>✓ Clear service information</span>
