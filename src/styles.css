@@ -1918,3 +1918,86 @@ h1 {
 .input-wrap input,
 .assistance-card select,
 .assistance-card .request-field { color: #20283a !important; }
+
+/* Restore the original dark user-facing theme; keep support buttons light where needed. */
+.site-shell {
+  background: #080d22 !important;
+  color: #eef2ff !important;
+}
+.site-shell .header { background: rgba(7,11,31,.95) !important; border-bottom-color: rgba(142,155,194,.08) !important; }
+.site-shell .nav-links a { color: #8992b0 !important; }
+.site-shell .hero { background: radial-gradient(circle at 76% 38%, rgba(47,54,124,.16), transparent 30%), linear-gradient(120deg,#090e29 0%,#11102f 55%,#080d22 100%) !important; }
+.site-shell h1 { color: #ccd1de !important; }
+.site-shell .lead,
+.site-shell .section-heading p,
+.site-shell .about-section p,
+.site-shell .contact-heading p,
+.site-shell .service-card p,
+.site-shell .contact-grid p,
+.site-shell .trust-line,
+.site-shell .stats span { color: #929ab5 !important; }
+.site-shell .assistance-panel,
+.site-shell .service-card,
+.site-shell .contact-grid article { background: rgba(23,25,67,.38) !important; border-color: rgba(150,158,205,.08) !important; color: #edf2ff !important; box-shadow: none !important; }
+.site-shell .stats,
+.site-shell .about-section,
+.site-shell footer { border-color: rgba(140,148,184,.08) !important; background: transparent !important; }
+.site-shell footer { color: #747d99 !important; }
+
+.assistance-page,
+.qr-payment-page,
+.payment-status-page { background: #0d102f !important; color: #eef1fb !important; }
+.assistance-page {
+  background: radial-gradient(circle at 50% 18%, rgba(115,84,209,.13), transparent 22%), radial-gradient(circle at 82% 82%, rgba(190,48,146,.28), transparent 30%), linear-gradient(135deg,#171a43 0%,#0d102f 58%,#251039 100%) !important;
+}
+.qr-payment-page { background: linear-gradient(135deg,rgba(20,25,65,.98),rgba(14,10,45,.96) 55%,rgba(45,16,65,.92)) !important; }
+.payment-status-page { background: linear-gradient(135deg,rgba(20,25,65,.98),rgba(14,10,45,.96) 55%,rgba(45,16,65,.92)) !important; }
+.assistance-header,
+.status-header { background: rgba(7,9,35,.82) !important; border-bottom-color: rgba(131,144,188,.10) !important; }
+.assistance-brand { color: #eef1fb !important; }
+.assistance-main,
+.qr-payment-main,
+.status-main { background: transparent !important; }
+.assistance-card,
+.qr-payment-card,
+.status-card {
+  background: rgba(20,20,58,.82) !important;
+  color: #eef1fb !important;
+  border-color: rgba(148,155,198,.12) !important;
+  box-shadow: 0 22px 55px rgba(5,7,25,.22) !important;
+  backdrop-filter: blur(8px);
+}
+.qr-payment-card { background: linear-gradient(145deg,rgba(30,29,74,.96),rgba(50,23,75,.82)) !important; }
+.status-card { background: linear-gradient(145deg,rgba(30,29,74,.96),rgba(50,23,75,.82)) !important; }
+.assistance-card h1,
+.status-card h1 { color: #eef1fb !important; -webkit-text-fill-color: #eef1fb !important; }
+.qr-page-title { color: #d69be8 !important; -webkit-text-fill-color: #d69be8 !important; }
+.service-subtitle,
+.qr-page-subtitle,
+.status-eyebrow,
+.status-details dt,
+.safety-note,
+.selection-status,
+.qr-apps,
+.qr-instruction,
+.upi-id,
+.qr-verification small { color: #aeb6cf !important; }
+.assistance-card label,
+.verified-field legend { color: #d6daea !important; }
+.input-wrap,
+.assistance-card select,
+.assistance-card .request-field,
+.verified-options { background: rgba(118,125,170,.11) !important; border-color: rgba(142,151,195,.12) !important; }
+.input-wrap input,
+.assistance-card select,
+.assistance-card .request-field { color: #e7eaf5 !important; }
+.independent-warning,
+.request-data-notice { background: rgba(127,122,190,.12) !important; color: #bdc3d7 !important; }
+.fee-box { background: linear-gradient(135deg,rgba(63,51,113,.44),rgba(90,41,104,.34)) !important; border-color: rgba(202,181,229,.08) !important; color: #bec4d6 !important; box-shadow: 0 12px 32px rgba(151,66,177,.10) !important; }
+.fee-box strong { color: #f2f3f9 !important; }
+.assistance-footer,
+.status-footer { background: rgba(7,9,35,.82) !important; border-color: rgba(131,144,188,.08) !important; color: #858da7 !important; }
+.status-details { border-color: rgba(142,151,195,.12) !important; }
+.status-details div { border-color: rgba(142,151,195,.10) !important; }
+.status-details dd { color: #eef1fb !important; }
+.qr-amount { color: #f3f4fa !important; }
