@@ -1557,6 +1557,23 @@ h1 {
 .my-request-status-grid div { display: grid; gap: 7px; padding: 13px; border: 1px solid rgba(142, 151, 195, .12); border-radius: 8px; background: rgba(118, 125, 170, .10); }
 .my-request-status-grid span { color: #929bb5; font-size: 9px; }
 .my-request-status-grid strong { color: #eceefa; font-size: 12px; }
+
+.my-request-status-grid div {
+  background: rgba(118, 125, 170, .16) !important;
+  border: 1px solid rgba(195, 202, 230, .22) !important;
+}
+.my-request-status-grid span {
+  color: #d3d8e8 !important;
+  font-size: 10px !important;
+  font-weight: 700;
+}
+.my-request-status-grid strong {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 800;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 1px 8px rgba(5, 7, 28, .55);
+}
 .my-request-list { display: grid; gap: 14px; width: 100%; }
 .my-request-item { padding: 12px; border: 1px solid rgba(142, 151, 195, .14); border-radius: 10px; background: rgba(15, 18, 52, .36); }
 .my-request-item + .my-request-item { margin-top: 2px; }
